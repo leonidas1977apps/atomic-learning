@@ -227,3 +227,13 @@ body[data-tab=today] .skeleton { margin:16px; }
 body.onb[data-tab] main { overflow-y:auto; overflow-x:hidden; display:flex; flex-direction:column; min-height:0; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; }
 body.onb .onb { flex:1 0 auto; min-height:0; }
 body.onb .foot { padding-bottom:max(8px,env(safe-area-inset-bottom)); }
+
+/* ---------- v9: onboarding scrolls with the page itself (most reliable on Android Chrome); CTA pinned with sticky ---------- */
+html:has(body.onb), body.onb { height:auto; min-height:100%; }
+body.onb .app { height:auto; min-height:100vh; min-height:100dvh; }
+body.onb[data-tab] main { overflow:visible; display:flex; flex-direction:column; min-height:0; }
+body.onb .onb { flex:1 0 auto; min-height:100vh; min-height:100dvh; }
+body.onb .foot { position:sticky; bottom:0; z-index:5; margin-top:auto; padding:16px 0 max(12px,env(safe-area-inset-bottom)); background:linear-gradient(to bottom, transparent, var(--bg) 22%); }
+/* no pinch-zoom; panning still works. The map handles its own gestures. */
+html { touch-action:pan-x pan-y; -webkit-text-size-adjust:100%; }
+.build { text-align:center; font-size:11px; color:var(--muted); opacity:.6; margin:4px 0 0; }
