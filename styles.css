@@ -84,7 +84,7 @@ input { padding:12px 16px; margin:8px 0; }
 /* ---------- onboarding ---------- */
 body.onb .top, body.onb nav { display:none; }
 body.onb main { padding:0; display:flex; }
-.onb { flex:1; display:flex; flex-direction:column; padding:max(22px,env(safe-area-inset-top)) 28px max(24px,env(safe-area-inset-bottom)); min-height:100%; width:100%; }
+main > .onb { flex:1; display:flex; flex-direction:column; padding:max(22px,env(safe-area-inset-top)) 28px max(24px,env(safe-area-inset-bottom)); min-height:100%; width:100%; }
 .dots { display:flex; gap:8px; justify-content:center; margin-bottom:28px; } .dots i { width:28px; height:4px; border-radius:4px; background:var(--line); transition:background .2s; } .dots i.on { background:var(--accent); }
 .onb-body { flex:1; display:flex; flex-direction:column; gap:18px; } .onb-body.center { justify-content:center; text-align:center; align-items:center; }
 .onb h1 { font-size:28px; margin:0; line-height:1.2; } .lead { font-size:17px; color:var(--muted); margin:0; max-width:420px; }
@@ -237,3 +237,11 @@ body.onb .foot { position:sticky; bottom:0; z-index:5; margin-top:auto; padding:
 /* no pinch-zoom; panning still works. The map handles its own gestures. */
 html { touch-action:pan-x pan-y; -webkit-text-size-adjust:100%; }
 .build { text-align:center; font-size:11px; color:var(--muted); opacity:.6; margin:4px 0 0; }
+
+/* ---------- v10: no sideways movement, hidden scrollbars ---------- */
+html, body { width:100%; max-width:100%; overflow-x:hidden; overflow-x:clip; overscroll-behavior-x:none; }
+.app { width:100%; min-width:0; }
+html { touch-action:pan-y; }                    /* vertical panning only: nothing can be dragged sideways */
+svg.map, .mapwrap { touch-action:none; }          /* the map keeps its own pan/pinch gestures */
+* { scrollbar-width:none; -ms-overflow-style:none; }
+*::-webkit-scrollbar { width:0; height:0; display:none; }
