@@ -50,7 +50,7 @@ export function quickRate({ onRate, onBack }) {
   const opt = (label, v, cls = "") => h("button.rate-btn", { class: cls, type: "button", onclick: () => onRate({ confidence: v, notes: "" }) }, label);
   return h(".quick-rate", h("p.hint", "How well do you know it?"),
     h(".cta-row", onBack && h("button.back-link", { type: "button", onclick: onBack }, "← Back"),
-      h(".rate-row", opt("Shaky", 1), opt("Got it", 2, "main"), opt("Solid", 3))));
+      h(".rate-row", opt("Shaky", 1), opt("Got it", 2), opt("Solid", 3))));
 }
 
 /** Confidence + optional note, then save. Used by Topic Detail. */

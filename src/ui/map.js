@@ -67,7 +67,7 @@ export function renderMap(root, app, ui) {
   const fit = () => {
     const r = size(); if (!visible.length || !r.width) return;
     // fit into the area that is NOT covered by the "up next" strip and legend at the bottom
-    const cover = (root.querySelector(".next")?.offsetHeight || 0) + 48; const H = Math.max(120, r.height - cover);
+    const cover = (root.querySelector(".map-foot")?.offsetHeight || 0) + 24; const H = Math.max(120, r.height - cover);
     const xs = visible.map((n) => n.positionX), ys = visible.map((n) => n.positionY);
     const [x0, x1, y0, y1] = [Math.min(...xs) - 110, Math.max(...xs) + 110, Math.min(...ys) - 50, Math.max(...ys) + 60];
     view.k = Math.min(r.width / (x1 - x0), H / (y1 - y0), 2.2);
@@ -103,10 +103,14 @@ export function renderMap(root, app, ui) {
     h(".zoom", h("button.icon", { onclick: () => { const r = size(); zoomAt(r.width / 2, r.height / 2, 1.3); }, "aria-label": "Zoom in" }, "+"),
       h("button.icon", { onclick: () => { const r = size(); zoomAt(r.width / 2, r.height / 2, 1 / 1.3); }, "aria-label": "Zoom out" }, "−"),
       h("button.icon", { onclick: fit, "aria-label": "Fit" }, "⤢")));
-  const next = ms.suggestions.length && h(".next", h("span.hint", stats ? `${stats} learned · Up next` : "Start here"),
-    h(".next-chips", ms.suggestions.map((c) => h("button.chip.sug", { style: { "--c": CATEGORIES[c.topic.category].color }, onclick: () => ui.openTopic(c.topic.id) }, c.topic.title))));
+  const chipsEl = h(".next-chips", ms.suggestions.map((c) => h("button.chip.sug", { style: { "--c": CATEGORIES[c.topic.category].color }, onclick: () => ui.openTopic(c.topic.id) }, c.topic.title)));
+  const wrap = h(".chips-wrap", chipsEl, h("button.more-chips", { type: "button", "aria-label": "Show more suggestions", onclick: () => chipsEl.scrollBy({ left: chipsEl.clientWidth * 0.7, behavior: "smooth" }) }, "›"));
+  const upd = () => { wrap.classList.toggle("can-left", chipsEl.scrollLeft > 4); wrap.classList.toggle("can-right", chipsEl.scrollLeft + chipsEl.clientWidth < chipsEl.scrollWidth - 4); };
+  chipsEl.addEventListener("scroll", upd, { passive: true });
+  const next = ms.suggestions.length && h(".next", h("span.hint", stats ? `${stats} learned · Up next` : "Start here"), wrap);
   const legend = h(".legend", [["learned", "Learned"], ["review", "To revisit"], ["suggested", "Up next"], ["frontier", "Nearby"]].map(([c, l]) => h("span", h("i", { class: "k " + c }), l)),
     h("span.tip", "Tap a dot to open it"));
-  mount(root, h(".mapwrap", ctrl, root$, next, legend));
+  mount(root, h(".mapwrap", ctrl, root$, h(".map-foot", next, legend)));
+  requestAnimationFrame(upd);
   requestAnimationFrame(() => { if (needsFit) { fit(); needsFit = false; } else apply(); });
 }
