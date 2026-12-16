@@ -222,3 +222,8 @@ body[data-tab=today] .skeleton { margin:16px; }
 .back-link { all:unset; cursor:pointer; flex:none; color:var(--muted); font-size:15px; font-weight:600; padding:12px 4px; white-space:nowrap; }
 .back-link:hover { color:var(--ink); } .back-link:focus-visible { outline:2px solid var(--accent); border-radius:6px; }
 .confirm .cta-row { margin-top:2px; }
+
+/* ---------- fix: onboarding must scroll on short screens (Today's overflow:hidden was leaking in) ---------- */
+body.onb[data-tab] main { overflow-y:auto; overflow-x:hidden; display:flex; flex-direction:column; min-height:0; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; }
+body.onb .onb { flex:1 0 auto; min-height:0; }
+body.onb .foot { padding-bottom:max(8px,env(safe-area-inset-bottom)); }
