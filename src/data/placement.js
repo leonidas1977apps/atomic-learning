@@ -2,12 +2,12 @@
 // Row: { q, options[4], answer (index into options) }. Options are shuffled at display time.
 export const QUESTIONS = {
   economics: {
-    1: { q: "What does 'opportunity cost' mean?", options: ["The money you pay for something", "The value of the best alternative you give up", "The cost of making one extra unit", "A tax on missed deals"], answer: 1 },
+    1: { q: "If lots of people want something but there is very little of it, what usually happens to its price?", options: ["It goes up", "It goes down", "It stays the same", "It disappears"], answer: 0 },
     2: { q: "A central bank raises interest rates. What usually happens to borrowing and spending?", options: ["Both tend to rise", "Both tend to fall", "Nothing changes", "Only exports change"], answer: 1 },
     3: { q: "In a Nash equilibrium...", options: ["Everyone earns equal payoffs", "No player gains by changing strategy alone", "The market price is zero", "Players always cooperate"], answer: 1 },
   },
   geopolitics: {
-    1: { q: "Which body has five permanent members with veto power?", options: ["World Trade Organization", "International Monetary Fund", "UN Security Council", "G20"], answer: 2 },
+    1: { q: "Which of these is an alliance of countries that agree to defend each other?", options: ["FIFA", "NATO", "UNESCO", "The Olympics"], answer: 1 },
     2: { q: "What is a 'strategic chokepoint'?", options: ["A disputed border town", "A narrow passage that concentrates trade or energy flows", "A military alliance clause", "A trade tariff"], answer: 1 },
     3: { q: "The 'security dilemma' describes how...", options: ["Sanctions weaken the sender", "One state's defensive buildup makes others feel less safe", "Alliances always prevent war", "Trade makes war impossible"], answer: 1 },
   },

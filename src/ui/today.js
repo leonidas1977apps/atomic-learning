@@ -1,7 +1,8 @@
 // Today: one full-height "bite" page at a time, in a left-sliding carousel with progressive disclosure.
 // A bite unlocks only when the previous one is marked learned. The slide animation is CSS (300ms cubic ease-in-out).
 import { h, mount, fmtTime } from "./dom.js";
-import { catBadge, completionPanel, trophy, ytId, videoCard, precacheThumbs } from "./components.js";
+import { catBadge, quickRate, trophy, ytId, videoCard, precacheThumbs } from "./components.js";
+import { glossify } from "./gloss.js";
 import { CATEGORIES } from "../core/models.js";
 import { relationsOf } from "../core/graph.js";
 
@@ -51,6 +52,7 @@ function build(root, app, ui, sessionId) {
     }));
     const st = app.streak(); const done = session.items.filter((x) => x.completionStatus === "completed").length;
     mount(meta, st.live ? h("span.streak", `🔥 ${st.live}`) : null, h("span", fmtTime(session.totalEstimatedSec)));
+    titleEl.textContent = done === n ? "Today's session" : session.theme;      // no stale first-topic title once finished
   }
   function refresh() {
     const session = cur();
@@ -62,9 +64,10 @@ function build(root, app, ui, sessionId) {
   }
 
   const session = cur();
+  const titleEl = h("h1", session.theme);
   const el = h(".today",
     h("header.hero", h(".kickrow", h(".kicker", new Date(app.today() + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })), meta),
-      h("h1", session.theme), steps),
+      titleEl, steps),
     session.aiError && h(".note-warn", `LLM unavailable (${session.aiError}); showing built-in lessons.`),
     h(".carousel", track));
   mount(root, el);
@@ -81,26 +84,30 @@ function makeSlide(app, ui, sessionId, it0, i, n, go) {
   const scroll = h(".slide-scroll");
   const el = h("article.slide.bite", { "data-i": i, style: { "--c": color } }, scroll, bar);
   const fits = [
-    rel.prerequisites.length ? h(".fit", h("h4", "Builds on"), rel.prerequisites.map((p) =>
+    rel.prerequisites.length ? h(".fit", h("h4", "Before this"), rel.prerequisites.map((p) =>
       h("button.fit-row", { onclick: () => ui.openTopic(p.id) }, h("b", p.title, learned(p.id) && h("em.ok", " ✓ learned")), h("span", p.summary)))) : null,
     (rel.children.length || rel.related.length) ? h(".fit", h("h4", "Where it leads"),
       h(".chips", [...rel.children, ...rel.related.filter((r) => !rel.children.includes(r))].slice(0, 6).map((c) =>
         h("button.chip", { style: { "--c": CATEGORIES[c.category].color }, onclick: () => ui.openTopic(c.id) }, c.title)))) : null,
-  ];
+  ].filter(Boolean);
+  // beginners see the everyday explanation first, then the compact headline; everyone else gets the headline first
+  const lv = app.state.user?.level; const level = lv?.categories?.[topic.category] ?? lv?.overall ?? 1;
   let built = null;
   const draw = (it) => {
-    const vid = ytId(it.videoUrl);
+    const vid = ytId(it.videoUrl); const seen = new Set();
+    const plainText = it.plain || topic.lesson.plain;
+    const insight = h("p.insight", glossify(it.coreInsight, seen));
+    const plain = plainText && h(".plain", h("b", "In plain terms"), h("p", plainText));
     mount(scroll,
       h(".row", catBadge(topic.category), it.kind === "review" && h("span.tag.review", "Review"), it.source === "ai" && h("span.tag", "AI")),
       h("h2.title", topic.title),
       it.connection && h(".link", { onclick: () => it.connection.topicId && it.connection.topicId !== topic.id && ui.openTopic(it.connection.topicId) }, "↳ ", it.connection.text),
-      h("p.insight", it.coreInsight),
-      (it.plain || topic.lesson.plain) && h(".plain", h("b", "In plain terms"), h("p", it.plain || topic.lesson.plain)),
-      h("section", h("h4", "Key facts"), h("ol.facts", it.keyFacts.map((f) => h("li", h("span", f))))),
-      vid && h("section.learn", h("h4", "Watch & learn more"), videoCard({ url: it.videoUrl, title: it.videoTitle || topic.title, meta: it.videoMeta })),
-      h("section", h("h4", "Why it matters"), h("p.body", it.whyItMatters)),
+      level <= 1 ? [plain, insight] : [insight, plain],
+      h("section", h("h4", "Key facts"), h("ol.facts", it.keyFacts.map((f) => h("li", h("span", glossify(f, seen)))))),
+      vid && h("section.learn", h("h4", "Optional: watch more"), videoCard({ url: it.videoUrl, title: it.videoTitle || topic.title, meta: it.videoMeta })),
+      h("section", h("h4", "Why it matters"), h("p.body", glossify(it.whyItMatters, seen))),
       h("section.habit", h("h4", "Atomic habit"), h("p.body", it.atomicHabit)),
-      fits);
+      fits.length ? h("details.more", h("summary", "Connections"), fits) : null);
     built = it.videoUrl || "";
   };
   const update = (it, unlockedIdx) => {
@@ -110,17 +117,20 @@ function makeSlide(app, ui, sessionId, it0, i, n, go) {
     const back = i > 0 ? () => go(i - 1) : null;
     const row = (primary) => h(".cta-row", back && h("button.back-link", { type: "button", onclick: back }, "← Back"), primary);
     if (completed) mount(bar, row(h("button.btn.primary", { onclick: () => go(i + 1) }, last ? "Finish session" : "Next bite →")));   // only seen when revisiting a finished bite
-    else if (!bar.querySelector(".confirm")) mount(bar, row(h("button.btn.primary", { onclick: () =>
-      mount(bar, completionPanel({ label: last ? "Save & finish" : "Save & next bite →", onBack: back,
-        onSave: (r) => { app.completeItem(it.id, r); go(i + 1); } })) }, "Mark as learned")));
+    else if (!bar.querySelector(".quick-rate")) mount(bar, row(h("button.btn.primary", { onclick: () =>
+      // one tap on a rating saves it and slides straight to the next bite (or the finish page)
+      mount(bar, quickRate({ onBack: back, onRate: (r) => { app.completeItem(it.id, r); go(i + 1); } })) }, "Mark as learned")));
   };
   return { el, scroll, update };
 }
 
 function finishPage(app, ui) {
   const st = app.streak(); const { suggestions } = app.mapState();
+  const mine = new Set(app.state.user?.preferredCategories || []);
+  const next = (suggestions.find((c) => mine.has(c.topic.category)) || suggestions[0])?.topic;     // prefer a subject they chose
   return h(".finish-card", h(".trophy-big", trophy("gold", 84)), h("h2", "Session complete"),
     h("p.lead", `${st.live} day${st.live === 1 ? "" : "s"} in a row. Longest: ${st.longest}.`),
-    suggestions[0] && h("p.muted", "Tomorrow likely branches toward ", h("a", { href: "#", onclick: (e) => { e.preventDefault(); ui.openTopic(suggestions[0].topic.id); } }, suggestions[0].topic.title), "."),
+    next && h("button.teaser", { type: "button", style: { "--c": CATEGORIES[next.category].color }, onclick: () => ui.openTopic(next.id) },
+      h("span.t-kicker", "Coming up next"), h("b", next.title), h("span.t-sub", next.lesson.plain || next.lesson.coreInsight)),
     h("button.btn.primary", { onclick: () => ui.go("map") }, "See your knowledge map"));
 }

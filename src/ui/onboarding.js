@@ -26,7 +26,7 @@ function welcome(go) {
       h("li", h("b", "Up to 3 topics a day"), h("span", "Each one takes under a minute to read.")),
       h("li", h("b", "Built on what you know"), h("span", "Every lesson connects to something you've already learned.")),
       h("li", h("b", "A map that grows"), h("span", "Watch your knowledge branch out over time."))),
-    h(".foot", h("button.btn.primary", { onclick: () => go("profile") }, "Get started"), h("p.build", "build 10")));
+    h(".foot", h("button.btn.primary", { onclick: () => go("profile") }, "Get started"), h("p.build", "build 11")));
 }
 
 function profile(go) {
@@ -61,23 +61,32 @@ function quiz(go, app, draw) {
   const opts = shuffle(q.options.map((text, i) => ({ text, ok: i === q.answer })));
   const pick = (ok) => { flow.placement = answer(flow.placement, ok); draw(); };
   const cat = CATEGORIES[q.category];
+  const topics = st.total / 3, topicNo = topics - st.queue.length + 1;      // "Topic 2 of 4 · Question 1 of 3": always clear where you are
   return h(".onb-body",
-    h(".qmeta", h("span.badge", { style: { "--c": cat.color } }, cat.label), h("span.muted", `Question ${Math.min(st.asked + 1, st.total)}`)),
+    h(".qprog", h("i", { style: { width: `${Math.round((topicNo - 1 + (st.difficulty - 1) / 3) / topics * 100)}%` } })),
+    h(".qmeta", h("span.badge", { style: { "--c": cat.color } }, cat.label), h("span.muted", `Topic ${topicNo} of ${topics} · up to 3 questions`)),
     h("h2.q", q.q),
     h(".options", opts.map((o) => h("button.opt", { onclick: () => pick(o.ok) }, o.text))),
     h("button.btn.ghost", { onclick: () => pick(false) }, "I'm not sure"));
 }
 
 function result(go, app) {
-  const lv = flow.level;
-  const rows = [...(flow.picked.size ? flow.picked : Object.keys(CATEGORIES))].map((c) => h(".lv-row", { style: { "--c": CATEGORIES[c].color } }, h("i.swatch"), h("span", CATEGORIES[c].label), h("span.spacer"), h("span.pill", { class: "l" + lv.categories[c] }, LEVEL_NAMES[lv.categories[c]])));
-  const msg = lv.overall === 1 ? "We'll start with foundations and add depth as you go. Every new topic will build on one you've already met."
+  const lv = flow.level; let refresh = () => {};
+  // each level is a button: tap to move it up or down, so a lucky guess (or an unlucky one) never locks you in
+  const pill = (c) => { const b = h("button.pill", { type: "button", class: "l" + lv.categories[c], "aria-label": `${CATEGORIES[c].label} level: tap to change` }, LEVEL_NAMES[lv.categories[c]], h("em", " ⇅"));
+    b.onclick = () => { lv.categories[c] = lv.categories[c] % 3 + 1; b.className = "pill l" + lv.categories[c]; b.firstChild.textContent = LEVEL_NAMES[lv.categories[c]];
+      const vals = Object.keys(lv.categories).filter((k) => flow.picked.has(k)).map((k) => lv.categories[k]); if (vals.length) { lv.overall = Math.round(vals.reduce((a, v) => a + v, 0) / vals.length - 1e-9); lv.name = LEVEL_NAMES[lv.overall]; } refresh(); };
+    return b; };
+  const rows = [...(flow.picked.size ? flow.picked : Object.keys(CATEGORIES))].map((c) => h(".lv-row", { style: { "--c": CATEGORIES[c].color } }, h("i.swatch"), h("span", CATEGORIES[c].label), h("span.spacer"), pill(c)));
+  const msgFor = () => lv.overall === 1 ? "We'll start with foundations and add depth as you go. Every new topic will build on one you've already met."
     : lv.overall === 2 ? "You know the basics, so we'll skip the very first steps and go for working knowledge."
     : "You have a strong base. We'll focus on deeper, more connected topics.";
+  const heading = h("h1", lv.name), lead = h("p.lead", msgFor()); refresh = () => { heading.textContent = lv.name; lead.textContent = msgFor(); };
   return h(".onb-body.center",
     h(".logo", "✓"),
-    h("p.kicker", "Your starting level"), h("h1", lv.name),
-    h("p.lead", msg),
+    h("p.kicker", "Your starting level"), heading,
+    lead,
     h(".card.lv", rows),
+    h("p.muted.small", "Too easy or too hard? Tap a level to change it. You can also change it later in Settings."),
     h(".foot", h("button.btn.primary", { onclick: () => { const n = flow.name.trim(); const cats = [...flow.picked]; app.onboard(n, cats, lv); } }, "Start my first session")));
 }

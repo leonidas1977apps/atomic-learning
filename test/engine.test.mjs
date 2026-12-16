@@ -74,6 +74,31 @@ for (const categories of [["economics", "geopolitics"], []]) {
   console.log("level tests ok", { beginnerAvgDiff: b, advancedAvgDiff: a });
 }
 
+// variety: someone who picked three subjects should see more than one of them in (almost) every session
+{
+  const picks = ["history", "science", "language"]; const u = createUser("V", picks); const comp = [], sess = []; let d = "2026-05-01"; let mixed = 0, total = 0;
+  for (let k = 0; k < 20; k++, d = addDays(d, 1)) {
+    const s = generateSession({ graph, completions: comp, sessions: sess, user: u, today: d });
+    const subjects = new Set(s.items.map((i) => graph.byId.get(i.topicId).category));
+    if (s.items.length >= 2) { total++; if (subjects.size >= 2) mixed++; }
+    s.items.forEach((i, j) => { i.completionStatus = "completed";
+      comp.push({ id: i.id, userId: u.id, topicId: i.topicId, sessionItemId: i.id, completedAt: `${d}T08:00:0${j}Z`, date: d, confidenceRating: 2, notes: "" }); });
+    sess.push(s);
+  }
+  assert.ok(mixed / total >= 0.85, `sessions mix subjects: ${mixed}/${total}`);
+  console.log("variety ok", `${mixed}/${total} sessions touch 2+ subjects`);
+}
+
+// glossary: definitions are short and actually match lesson text
+{
+  const GLOSSARY = (await import("../src/data/glossary.js")).default;
+  for (const [k, v] of Object.entries(GLOSSARY)) assert.ok(v.split(" ").length <= 22, `gloss "${k}" is short`);
+  const text = topics.map((t) => [t.lesson.coreInsight, ...t.lesson.keyFacts, t.lesson.whyItMatters].join(" ")).join(" ").toLowerCase();
+  const hit = Object.keys(GLOSSARY).filter((k) => text.includes(k.toLowerCase()));
+  assert.ok(hit.length >= 30, `glossary terms found in lessons: ${hit.length}`);
+  console.log("glossary ok", hit.length + " terms appear in lessons");
+}
+
 // prompt round-trip
 const user = createUser("T", ["science"]); const s = generateSession({ graph, completions: [], sessions: [], user, today: "2026-02-01" });
 const p = buildPrompt({ graph, session: s, learned: [], user }); assert.ok(p.system.includes("3") && p.user.includes(s.items[0].topicId));

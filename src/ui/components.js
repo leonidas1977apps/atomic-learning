@@ -23,12 +23,18 @@ export function precacheThumbs(urls) {
 /** Video card: pre-cached thumbnail at container width; tapping plays it in place with YouTube's embedded player. */
 export function videoCard({ url, title, meta }) {
   const id = ytId(url); if (!id) return null;
+  // Always labelled optional (it is not part of the 2-3 minute session) and shows a loading state while the player starts.
   const thumb = h(".thumb");
-  mount(thumb, h("button.poster", { type: "button", "aria-label": `Play video: ${title}`, onclick: play },
-    h("img", { src: thumbUrl(id), alt: "", loading: "eager", decoding: "async", width: 480, height: 270 }), h("span.play", "▶"), meta?.minutes && h("span.dur", `${meta.minutes} min`)));
+  mount(thumb, h("button.poster", { type: "button", "aria-label": `Play optional video: ${title}`, onclick: play },
+    h("img", { src: thumbUrl(id), alt: "", loading: "eager", decoding: "async", width: 480, height: 270 }), h("span.play", "▶"),
+    h("span.dur", meta?.minutes ? `Optional · ${meta.minutes} min` : "Optional")));
   function play() {
-    mount(thumb, h("iframe", { src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1&modestbranding=1`, title,
-      allow: "autoplay; encrypted-media; picture-in-picture; fullscreen", allowfullscreen: true, referrerpolicy: "strict-origin-when-cross-origin" }));
+    const frame = h("iframe", { src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1&modestbranding=1`, title,
+      allow: "autoplay; encrypted-media; picture-in-picture; fullscreen", allowfullscreen: true, referrerpolicy: "strict-origin-when-cross-origin" });
+    const cover = h(".loading", h("i.spin"), h("span", "Loading video…"));
+    frame.addEventListener("load", () => { frame.classList.add("ready"); setTimeout(() => cover.remove(), 250); });
+    // the thumbnail stays underneath until the player has loaded, so there is never a black box
+    mount(thumb, h("img.under", { src: thumbUrl(id), alt: "", width: 480, height: 270 }), frame, cover);
   }
   return h(".video-card", thumb,
     h(".vc-info", h("b", title), h("span.muted", meta?.channel ? `${meta.channel} · ` : "", h("a", { href: `https://www.youtube.com/watch?v=${id}`, target: "_blank", rel: "noopener noreferrer" }, "Open on YouTube ↗"))));
@@ -39,7 +45,15 @@ export const diffDots = (d) => h("span.diff", { title: `Difficulty ${d}/3` }, [1
 export const topicChip = (topic, onOpen, state) =>
   h("button.chip", { style: { "--c": CATEGORIES[topic.category].color }, class: state || "", onclick: () => onOpen(topic.id) }, topic.title);
 
-/** Confidence + optional note, then save. Used by cards and Topic Detail. */
+/** One-tap rating: tapping a choice saves and moves on. No text box in the main flow. */
+export function quickRate({ onRate, onBack }) {
+  const opt = (label, v, cls = "") => h("button.rate-btn", { class: cls, type: "button", onclick: () => onRate({ confidence: v, notes: "" }) }, label);
+  return h(".quick-rate", h("p.hint", "How well do you know it?"),
+    h(".cta-row", onBack && h("button.back-link", { type: "button", onclick: onBack }, "← Back"),
+      h(".rate-row", opt("Shaky", 1), opt("Got it", 2, "main"), opt("Solid", 3))));
+}
+
+/** Confidence + optional note, then save. Used by Topic Detail. */
 export function completionPanel({ label, onSave, onBack }) {
   let conf = 2;
   const note = h("input.note", { placeholder: "Optional note (one line)", maxlength: 140 });

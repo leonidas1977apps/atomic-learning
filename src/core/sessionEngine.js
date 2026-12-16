@@ -5,13 +5,23 @@ import { describeLink, rootOf } from "./graph.js";
 import { seededRng, nowISO, daysBetween } from "./dates.js";
 
 const ADJACENCY_BONUS = 0.18; // keeps a session's topics connected to each other
+const SAME_SUBJECT_PENALTY = 0.30, FRESH_SUBJECT_BONUS = 0.10;  // spreads a session across the subjects the user picked
 
 /** Pick topics. Order: review warm-up -> new anchor -> deeper/adjacent topics. */
 export function pickTopics(ctx, size) {
   const cands = scoreCandidates(ctx);
   const picked = []; let budget = LIMITS.maxSessionSec;
   const take = (c) => { picked.push(c); budget -= c.topic.estimatedReadSec; };
-  const bonus = (c) => picked.reduce((m, p) => Math.max(m, (ctx.graph.adj.get(c.topic.id).get(p.topic.id)?.strength || 0)), 0) * ADJACENCY_BONUS;
+  // Variety: when someone chose several subjects, a session should touch more than one of them. Repeating a subject
+  // already in the session costs SAME_SUBJECT_PENALTY each time; a chosen subject not yet in the session earns a small bonus.
+  const prefs = new Set(ctx.user?.preferredCategories || []);
+  const spread = (c) => {
+    if (prefs.size < 2) return 0;
+    const same = picked.filter((p) => p.topic.category === c.topic.category).length;
+    const fresh = prefs.has(c.topic.category) && same === 0 ? FRESH_SUBJECT_BONUS : 0;
+    return fresh - same * SAME_SUBJECT_PENALTY;
+  };
+  const bonus = (c) => picked.reduce((m, p) => Math.max(m, (ctx.graph.adj.get(c.topic.id).get(p.topic.id)?.strength || 0)), 0) * ADJACENCY_BONUS + spread(c);
   const best = (filter) => cands.filter((c) => !picked.includes(c) && c.topic.estimatedReadSec <= budget && filter(c))
     .sort((a, b) => b.score + bonus(b) - (a.score + bonus(a)))[0];
 

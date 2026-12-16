@@ -12,7 +12,7 @@ export function renderHistory(root, app, ui) {
   const due = [...prog.values()].filter((p) => isDue(p, today)).sort((a, b) => a.dueDate - b.dueDate);
   const reviewed = [...prog.values()].filter((p) => p.count > 1).length;
   mount(root,
-    h(".stats", stat(st.live, "day streak"), stat(st.longest, "longest"), stat(prog.size, `of ${app.topics.length} topics`), stat(reviewed, "reviewed")),
+    h(".stats", stat(st.live, "day streak"), stat(st.longest, "longest"), stat(prog.size, `of ${app.topics.length} topics`), stat(reviewed, "revisited")),
     h(".card", h("h3", "Last 14 days"), h(".strip", strip.map((d) => h("span.day", { class: doneDays.has(d) ? "on" : d === today ? "today" : "", title: fmtDate(d) })))),
     due.length ? h(".card", h("h3", `Due for review (${due.length})`), h(".chips", due.slice(0, 12).map((p) => {
       const t = app.graph.byId.get(p.topicId); return h("button.chip", { style: { "--c": CATEGORIES[t.category].color }, onclick: () => ui.openTopic(t.id) }, t.title);
@@ -25,4 +25,4 @@ export function renderHistory(root, app, ui) {
         return h(".hrow", { onclick: () => ui.openTopic(t.id) }, h("span.mark", it.completionStatus === "completed" ? "✓" : "○"), h("span", t.title), it.kind === "review" && h("span.tag.review", "Review"), h("span.spacer"), catBadge(t.category)); })))
       : h("p.muted", "Your sessions will appear here."));
 }
-const stat = (n, label) => h(".stat", h("b", n), h("span", label));
+const stat = (n, label) => h(".stat", h("b", String(n)), h("span", label));   // String(): a bare 0 would be dropped as "empty"

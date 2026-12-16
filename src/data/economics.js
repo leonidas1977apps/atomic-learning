@@ -50,7 +50,7 @@ export default [
  "It is the core justification for many government actions.","Name one public good and one externality you met today."],
 ["gdp-growth","GDP and economic growth",1,"macroeconomics",["macroeconomics"],["economic-development"],
  "GDP measures the market value of final goods and services produced in a country in a period.",
- ["Three measurement methods: output, expenditure and income.","Expenditure formula: C + I + G + (X - M).","GDP ignores unpaid work and environmental damage."],
+ ["Three measurement methods: output, expenditure and income.","Another way to measure it: add up everything people and the government spend.","GDP ignores unpaid work and environmental damage."],
  "It is the headline gauge of economic size and growth.","Find your country's GDP growth rate for the last quarter."],
 ["inflation-deflation","Inflation and deflation",2,"macroeconomics",["macroeconomics"],["purchasing-power","interest-rates"],
  "Inflation is a sustained rise in the general price level; deflation is a sustained fall.",
