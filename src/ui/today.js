@@ -67,7 +67,8 @@ function build(root, app, ui, sessionId) {
   const titleEl = h("h1", session.theme);
   const el = h(".today",
     h("header.hero", h(".kickrow", h(".kicker", new Date(app.today() + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })), meta),
-      titleEl, steps),
+      titleEl, steps, h(".steps-help", h("button.help-btn", { type: "button", "aria-expanded": "false", onclick: (e) => { const p = e.currentTarget.nextSibling; const open = p.hidden; p.hidden = !open; e.currentTarget.setAttribute("aria-expanded", String(open)); } }, h("span.q", "?"), "What do these trophies mean?"),
+        h(".help-panel", { hidden: true }, h("p", "Each trophy is one bite in today's session."), h("ul", h("li", h("b", "Gold"), " – you've learned it."), h("li", h("b", "Silver"), " – it's your next one. Tap Mark as learned when you're done."), h("li", h("b", "Faded"), " – locked until you finish the one before.")), h("p", "Finish all three to complete today and keep your streak going.")))),
     session.aiError && h(".note-warn", `LLM unavailable (${session.aiError}); showing built-in lessons.`),
     h(".carousel", track));
   mount(root, el);

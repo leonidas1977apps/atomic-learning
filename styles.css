@@ -295,3 +295,14 @@ details.advanced { margin-top:8px; border-top:1px solid var(--sheet-line,var(--l
 .chips-wrap.can-left::before, .chips-wrap.can-right::after { opacity:1; }
 .more-chips { position:absolute; right:0; top:50%; transform:translateY(-50%); z-index:2; width:28px; height:28px; border-radius:50%; border:1px solid var(--line); background:var(--card); color:var(--ink); font:inherit; font-size:18px; line-height:1; cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,.18); display:none; }
 .chips-wrap.can-right .more-chips { display:block; }
+
+/* v13 */
+.lv-row > span:not(.spacer) { min-width:0; } .lv-row .pill { flex:none; white-space:nowrap; align-self:center; line-height:1.3; }
+.steps-help { margin-top:8px; }
+.help-btn { border:0; background:none; color:var(--muted); font:inherit; font-size:12px; padding:2px 0; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+.help-btn .q { width:16px; height:16px; border-radius:50%; border:1.5px solid currentColor; display:inline-grid; place-items:center; font-size:10px; font-weight:700; }
+.help-panel { margin-top:8px; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:var(--card); font-size:13px; color:var(--muted); }
+.help-panel[hidden] { display:none; } .help-panel p { margin:0 0 6px; } .help-panel ul { margin:0 0 6px; padding-left:18px; } .help-panel b { color:var(--ink); }
+.streak14 { position:relative; } .streak14 .crown { position:absolute; top:10px; right:12px; filter:drop-shadow(0 0 6px rgba(245,184,28,.55)); }
+.streak14 .day.soon { outline:2px dashed var(--line); outline-offset:-2px; background:transparent; }
+.streak14 .muted.small { margin:10px 0 0; }
