@@ -18,12 +18,12 @@ import { buildPrompt, parseLessons } from "../src/ai/prompts.js";
 
 const topics = loadSeedTopics();
 const graph = buildGraph(topics);
-assert.equal(topics.length, 102, "all 102 required topics present");
-assert.equal(new Set(topics.map((t) => t.id)).size, 102, "unique ids");
+assert.equal(topics.length, 161, "all 161 required topics present");
+assert.equal(new Set(topics.map((t) => t.id)).size, 161, "unique ids");
 for (const t of topics) { assert.equal(t.lesson.keyFacts.length, 3, t.id + " has 3 facts"); assert.ok(t.estimatedReadSec < 70, t.id + " read time " + t.estimatedReadSec); assert.ok(t.lesson.plain.split(/\s+/).length <= 40, t.id + " plain too long"); }
 for (const t of topics) assert.ok(graph.adj.get(t.id).size >= 1, t.id + " is connected");
 assert.ok(relationsOf(graph, "supply-demand").siblings.length > 0);
-const layout = computeLayout(graph); assert.equal(layout.size, 102);
+const layout = computeLayout(graph); assert.equal(layout.size, 161);
 
 // simulate 45 days of a user completing every item
 for (const categories of [["economics", "geopolitics"], []]) {

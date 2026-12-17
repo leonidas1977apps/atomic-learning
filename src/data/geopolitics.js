@@ -91,4 +91,8 @@ export default [
  "Dense trade and finance links raise the cost of conflict but create vulnerabilities.",
  ["Liberal theory says trade lowers war risk.","Weaponized interdependence: states exploit chokepoints in finance or technology.","Supply-chain concentration, such as advanced chips in Taiwan, creates exposure."],
  "It explains both cooperation and coercion.","Name one product whose supply depends on a single country."],
+["realism-liberalism","Realism and liberalism",2,"geopolitical-power",["nation-states"],["security-dilemma","multilateralism"],
+ "Realists see world politics as a struggle for power and security; liberals stress cooperation through trade, law and institutions.",
+ ["Realism: states act in their own interest in an anarchic system with no world government.","Liberalism: democracy, trade and international institutions can reduce conflict.","Most real foreign policy mixes both views."],
+ "These two lenses explain why leaders and analysts read the same event so differently.","Read one headline on a foreign dispute and ask how a realist and a liberal would each explain it."],
 ];

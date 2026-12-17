@@ -31,4 +31,19 @@ export const QUESTIONS = {
     2: { q: "In undisturbed sedimentary layers, the oldest rock is usually...", options: ["At the top", "At the bottom", "In the middle", "Impossible to tell"], answer: 1 },
     3: { q: "Milankovitch cycles are linked to...", options: ["Earthquake timing", "Ice-age timing through orbital changes", "Ocean salinity", "Volcanic eruptions"], answer: 1 },
   },
+  psychology: {
+    1: { q: "Habits are best described as...", options: ["Behaviors repeated until they become fairly automatic", "Inherited traits", "Conscious daily plans", "Random actions"], answer: 0 },
+    2: { q: "Cognitive dissonance is the discomfort felt when...", options: ["Two beliefs, or a belief and an action, conflict", "You are tired", "You forget something", "You are praised"], answer: 0 },
+    3: { q: "In Asch's 1951 line experiments, many people...", options: ["Went along with a clearly wrong group answer", "Refused to answer", "Always answered correctly", "Argued with the group"], answer: 0 },
+  },
+  politics: {
+    1: { q: "In a democracy, who ultimately holds political power?", options: ["The people, through voting", "The army", "One ruling family", "Only judges"], answer: 0 },
+    2: { q: "Separation of powers divides government into...", options: ["Legislative, executive and judicial branches", "Local and global", "Left and right", "Civil and military only"], answer: 0 },
+    3: { q: "Judicial review lets courts...", options: ["Strike down laws that conflict with the constitution", "Write new laws", "Run elections", "Command the army"], answer: 0 },
+  },
+  it: {
+    1: { q: "An algorithm is...", options: ["A step-by-step procedure for solving a problem", "A type of computer", "A programming error", "A website"], answer: 0 },
+    2: { q: "Machine learning systems mostly improve by...", options: ["Finding patterns in data", "Being rewired by hand", "Reading manuals", "Using more electricity"], answer: 0 },
+    3: { q: "Public-key cryptography lets two parties...", options: ["Communicate securely without first sharing a secret", "Skip passwords entirely", "Compress files", "Speed up the internet"], answer: 0 },
+  },
 };

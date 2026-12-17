@@ -18,7 +18,7 @@ Settings (⚙) has "Simulate next day" so you can watch sessions branch, reviews
 ```
 index.html, styles.css
 src/
-  data/        seed topics: 102 topics in 6 families (compact rows) + loader/validator   -> seed data
+  data/        seed topics: 161 topics in 9 families (compact rows) + loader/validator   -> seed data
   core/        pure logic, no DOM/storage (runs in Node)
     models.js    typedefs + factories + limits      graph.js    graph building, relations, node projection
     scoring.js   recommendation scoring             sessionEngine.js  session generation

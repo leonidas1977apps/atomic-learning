@@ -108,4 +108,7 @@ export default {
   "natural-hazards": "An earthquake in an empty desert is a hazard; in a crowded city it is a disaster. Risk depends on where people live and how they build.",
   "environmental-geology": "Where we put landfills, wells and mines depends on the rock beneath. Poor choices can contaminate drinking water for decades.",
   "remote-sensing": "Satellites photograph Earth in colors our eyes cannot see, revealing crops, ice and minerals across huge areas.",
+  // Added in the reconciliation pass
+  "classical-keynesian": "When a shop's customers vanish, one view says prices will fall until people buy again; Keynes said waiting is too slow and the government should step in to spend.",
+  "realism-liberalism": "Two neighbors share a river. A realist expects them to guard their own share; a liberal expects a treaty and trade to keep the peace.",
 };

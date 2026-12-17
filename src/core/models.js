@@ -55,6 +55,9 @@ export const CATEGORIES = {
   language:   { label: "Language & literature", color: "#0f9f9a" },
   science:    { label: "Science",             color: "#3b82f6" },
   earth:      { label: "Earth sciences",      color: "#4d9a3b" },
+  psychology: { label: "Psychology",          color: "#ec4899" },
+  politics:   { label: "Politics",            color: "#ca8a04" },
+  it:         { label: "Information tech",    color: "#06b6d4" },
 };
 
 export const RELATION = { PARENT: "parent", PREREQ: "prerequisite", RELATED: "related", SIBLING: "sibling" };

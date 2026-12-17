@@ -100,4 +100,8 @@ export default [
  "Economies differ in who owns resources and who makes allocation decisions.",
  ["Market, command and mixed systems are the main types.","Most modern economies are mixed.","The Soviet Union was the main 20th-century command economy."],
  "It frames debates about the state's role in the economy.","Place your country on a market-to-command spectrum."],
+["classical-keynesian","Classical and Keynesian economics",2,"macroeconomics",["macroeconomics"],["fiscal-policy","recessions-cycles"],
+ "Classical economists trust markets to self-correct; Keynes argued that weak demand can leave an economy stuck below full employment.",
+ ["Classical view: flexible prices and wages restore full employment on their own.","Keynes (1936): the Great Depression showed demand can stay low for years.","Keynesians favor government spending in slumps; classical thinkers favor patience and sound money."],
+ "It is the root of the oldest argument in economic policy.","Next time a recession is in the news, note whether the proposed fix targets demand or supply."],
 ];

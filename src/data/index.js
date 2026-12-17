@@ -4,11 +4,18 @@ import history from "./history.js";
 import language from "./language.js";
 import science from "./science.js";
 import earth from "./earth.js";
-import EXPLAIN from "./explain.js";
+import psychology from "./psychology.js";
+import politics from "./politics.js";
+import it from "./it.js";
+import EXPLAIN_PSY from "./explain-psychology.js";
+import EXPLAIN_POL from "./explain-politics.js";
+import EXPLAIN_IT from "./explain-it.js";
+import EXPLAIN_BASE from "./explain.js";
 import VIDEOS from "./videos.js";
 import { readingSeconds } from "../core/models.js";
 
-const FILES = { economics, geopolitics, history, language, science, earth };
+const EXPLAIN = { ...EXPLAIN_BASE, ...EXPLAIN_PSY, ...EXPLAIN_POL, ...EXPLAIN_IT };
+const FILES = { economics, geopolitics, history, language, science, earth, psychology, politics, it };
 
 /** Build Topic[] from compact seed rows; derives childTopicIds, tags, reading time. Validates references. */
 export function loadSeedTopics() {
