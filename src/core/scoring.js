@@ -77,7 +77,8 @@ export function scoreCandidates(ctx) {
       // level gate: build on foundations. Allowed difficulty = placement level, +1 for every 3 topics learned in that category.
       const lvl = ctx.user.level?.categories?.[topic.category] ?? 1;
       const allowed = Math.min(3, lvl + Math.floor((ctx.catLearned[topic.category] || 0) / 3));
-      if (topic.difficulty > allowed) score *= 0.12;
+      if (topic.difficulty === 3 && lvl < 3 && ctx.progress.size < 30) score *= 0.02; // deep-end topics wait until a beginner has a base of ~30 topics
+      else if (topic.difficulty > allowed) score *= 0.12;
       else if (lvl >= 3 && topic.difficulty === 1) score *= 0.7; // skip basics for advanced learners
       else if (lvl === 2 && topic.difficulty === 1) score *= 0.85;
       if (lvl === 1 && pf < 1) score *= 0.5; // beginners: prerequisites first
